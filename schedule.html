@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>周一到周五日程表</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #1d2430;
+      --muted: #657084;
+      --line: #dfe4eb;
+      --line-strong: #c9d1dc;
+      --blue: #2364aa;
+      --green: #2f7d54;
+      --orange: #a05a12;
+      --red: #9d3b3b;
+      --shadow: 0 14px 40px rgba(29, 36, 48, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .app {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+      font-weight: 760;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    button {
+      height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 13px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #9ba8b8;
+      background: #f9fafb;
+    }
+
+    button.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .board {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      height: 48px;
+      background: #eef2f7;
+      color: #263244;
+      font-size: 15px;
+      font-weight: 760;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th.time-head,
+    td.time {
+      width: 132px;
+    }
+
+    td.time {
+      background: #f3f5f8;
+      color: #3c4657;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    td.slot {
+      height: 82px;
+      padding: 0;
+      background: #fff;
+    }
+
+    .cell {
+      width: 100%;
+      min-height: 82px;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      resize: none;
+      display: block;
+      padding: 12px 11px;
+      color: var(--text);
+      background: transparent;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .cell:focus {
+      box-shadow: inset 0 0 0 2px rgba(35, 100, 170, 0.38);
+      background: #fbfdff;
+    }
+
+    td.slot[data-kind="ai"] {
+      background: #eef6ff;
+    }
+
+    td.slot[data-kind="oop"] {
+      background: #fff7e8;
+    }
+
+    td.slot[data-kind="meeting"] {
+      background: #eef8f2;
+    }
+
+    td.slot[data-kind="lecture"] {
+      background: #f6efff;
+    }
+
+    td.slot[data-kind="pending"] {
+      background: #fff4e4;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .dot.ai { background: #cfe6ff; }
+    .dot.oop { background: #ffe1a8; }
+    .dot.meeting { background: #c9ead7; }
+    .dot.lecture { background: #e5d0ff; }
+
+    .toast {
+      min-height: 20px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: min(100vw - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .actions,
+      .toast {
+        display: none;
+      }
+
+      .board {
+        box-shadow: none;
+      }
+
+      .cell {
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>周一到周五日程表</h1>
+        <p class="subtitle">09:00 - 20:00</p>
+      </div>
+      <div class="actions" aria-label="日程操作">
+        <button type="button" id="reset">恢复初始安排</button>
+        <button type="button" id="clear">清空全部</button>
+        <button type="button" class="primary" id="print">打印 / 保存 PDF</button>
+      </div>
+    </header>
+
+    <section class="board" aria-label="周一到周五日程表">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="time-head">时间</th>
+              <th>周一</th>
+              <th>周二</th>
+              <th>周三</th>
+              <th>周四</th>
+              <th>周五</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-body"></tbody>
+        </table>
+      </div>
+      <div class="legend" aria-label="颜色标记">
+        <span class="tag"><span class="dot ai"></span>AI tutoring</span>
+        <span class="tag"><span class="dot oop"></span>OOP tutoring</span>
+        <span class="tag"><span class="dot meeting"></span>组会</span>
+        <span class="tag"><span class="dot lecture"></span>Lecture</span>
+      </div>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const storageKey = "weekday-schedule-v1";
+    const days = ["周一", "周二", "周三", "周四", "周五"];
+    const times = [
+      "09:00 - 10:00",
+      "10:00 - 11:00",
+      "11:00 - 12:00",
+      "12:00 - 13:00",
+      "13:00 - 14:00",
+      "14:00 - 15:00",
+      "15:00 - 16:00",
+      "16:00 - 17:00",
+      "17:00 - 18:00",
+      "18:00 - 19:00",
+      "19:00 - 20:00"
+    ];
+
+    const initialSchedule = {
+      "周一": {
+        "09:00 - 10:00": "OOP tutoring（待确认）",
+        "10:00 - 11:00": "OOP tutoring（待确认）"
+      },
+      "周二": Object.fromEntries(times.map((time) => [time, "组会"])),
+      "周三": {
+        "15:00 - 16:00": "帮 Zhigang 老师放 lecture",
+        "16:00 - 17:00": "帮 Zhigang 老师放 lecture",
+        "17:00 - 18:00": "AI tutoring",
+        "18:00 - 19:00": "AI tutoring"
+      },
+      "周四": {
+        "13:00 - 14:00": "OOP tutoring（待确认）",
+        "14:00 - 15:00": "OOP tutoring（待确认）",
+        "15:00 - 16:00": "OOP tutoring（待确认）",
+        "16:00 - 17:00": "OOP tutoring（待确认）",
+        "18:00 - 19:00": "AI tutoring",
+        "19:00 - 20:00": "AI tutoring"
+      },
+      "周五": {
+        "09:00 - 10:00": "AI tutoring",
+        "10:00 - 11:00": "AI tutoring",
+        "18:00 - 19:00": "AI tutoring",
+        "19:00 - 20:00": "AI tutoring"
+      }
+    };
+
+    const body = document.querySelector("#schedule-body");
+    const toast = document.querySelector("#toast");
+    let schedule = loadSchedule();
+    let toastTimer;
+
+    function loadSchedule() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        return saved && typeof saved === "object" ? saved : structuredClone(initialSchedule);
+      } catch {
+        return structuredClone(initialSchedule);
+      }
+    }
+
+    function saveSchedule(message = "已保存") {
+      localStorage.setItem(storageKey, JSON.stringify(schedule));
+      showToast(message);
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toastTimer = setTimeout(() => {
+        toast.textContent = "";
+      }, 1400);
+    }
+
+    function cellKind(value) {
+      const text = value.toLowerCase();
+      if (text.includes("ai")) return "ai";
+      if (text.includes("oop") && text.includes("待确认")) return "pending";
+      if (text.includes("oop")) return "oop";
+      if (text.includes("组会")) return "meeting";
+      if (text.includes("lecture")) return "lecture";
+      return "";
+    }
+
+    function render() {
+      body.innerHTML = "";
+
+      times.forEach((time) => {
+        const row = document.createElement("tr");
+        const timeCell = document.createElement("td");
+        timeCell.className = "time";
+        timeCell.textContent = time;
+        row.appendChild(timeCell);
+
+        days.forEach((day) => {
+          const slot = document.createElement("td");
+          slot.className = "slot";
+          const value = schedule[day]?.[time] || "";
+          slot.dataset.kind = cellKind(value);
+
+          const input = document.createElement("textarea");
+          input.className = "cell";
+          input.value = value;
+          input.setAttribute("aria-label", `${day} ${time}`);
+          input.addEventListener("input", () => {
+            schedule[day] = schedule[day] || {};
+            schedule[day][time] = input.value.trim();
+            slot.dataset.kind = cellKind(input.value);
+            saveSchedule();
+          });
+
+          slot.appendChild(input);
+          row.appendChild(slot);
+        });
+
+        body.appendChild(row);
+      });
+    }
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      schedule = structuredClone(initialSchedule);
+      saveSchedule("已恢复初始安排");
+      render();
+    });
+
+    document.querySelector("#clear").addEventListener("click", () => {
+      schedule = Object.fromEntries(days.map((day) => [day, {}]));
+      saveSchedule("已清空");
+      render();
+    });
+
+    document.querySelector("#print").addEventListener("click", () => {
+      window.print();
+    });
+
+    render();
+  </script>
+</body>
+</html>
