@@ -50,8 +50,8 @@ def load_env_file(path: Path) -> None:
 
 load_env_file(ROOT / ".env")
 
-HOST = "127.0.0.1"
-PORT = int(os.getenv("NURSE_DOC_PORT", "8765"))
+HOST = os.getenv("HOST", "0.0.0.0" if os.getenv("PORT") else "127.0.0.1")
+PORT = int(os.getenv("PORT") or os.getenv("NURSE_DOC_PORT", "8765"))
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
@@ -576,8 +576,33 @@ def safe_file_stem(title: str) -> str:
 class NurseDocHandler(BaseHTTPRequestHandler):
     server_version = "NurseDocAssistant/0.1"
 
+    def do_HEAD(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path == "/healthz":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            return
+        if path == "/":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0]
+        if path == "/healthz":
+            json_response(
+                self,
+                {
+                    "ok": True,
+                    "gemini_configured": bool(GEMINI_API_KEY),
+                    "openai_configured": bool(OPENAI_API_KEY),
+                },
+            )
+            return
         if path == "/":
             self.serve_file(STATIC_DIR / "index.html", "text/html; charset=utf-8")
             return

@@ -1,6 +1,6 @@
 # 护士文书助手 MVP
 
-一个本地可运行的最小版本：登录/科室选择、聊天式收集信息、生成护理文书草稿、导出 Word 和 PDF。
+一个可本地运行、也可部署到公网 Web Service 的最小版本：登录/科室选择、聊天式收集信息、生成护理文书草稿、导出 Word 和 PDF。
 
 ## 功能
 
@@ -54,6 +54,14 @@ python3 nurse_doc_assistant/app.py
 ```
 
 优先级：`GEMINI_API_KEY` -> `OPENAI_API_KEY` -> 本地演示规则。
+
+## 公网部署
+
+GitHub Pages 不能运行 Python 后端。如果要让别人也能使用 Gemini 生成、Word/PDF 导出，请部署到 Render/Railway/Fly.io 这类 Web Service。
+
+本仓库已提供 Render 配置：仓库根目录的 `render.yaml` 会把 `nurse_doc_assistant` 作为 Python Web Service 部署。
+
+详细步骤见 [DEPLOY.md](./DEPLOY.md)。
 
 ## 医疗数据提醒
 
