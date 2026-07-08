@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>护士文书助手</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section id="loginPanel" class="login-panel">
+        <div>
+          <p class="eyebrow">Nursing Document Assistant</p>
+          <h1>护士文书助手</h1>
+          <p class="intro">选择科室后，用聊天方式输入工作要点，系统会整理为可导出的护理文书草稿。</p>
+        </div>
+        <form id="loginForm" class="login-form">
+          <label>
+            姓名
+            <input id="nameInput" name="name" placeholder="例如：王护士" autocomplete="name" required />
+          </label>
+          <label>
+            科室
+            <select id="departmentInput" name="department" required>
+              <option value="麻醉复苏室（PACU）">麻醉复苏室（PACU）</option>
+              <option value="手术室">手术室</option>
+              <option value="急诊科">急诊科</option>
+              <option value="ICU">ICU</option>
+              <option value="内科病区">内科病区</option>
+              <option value="外科病区">外科病区</option>
+              <option value="儿科">儿科</option>
+            </select>
+          </label>
+          <button type="submit">进入工作台</button>
+        </form>
+      </section>
+
+      <section id="appPanel" class="app-panel hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Nursing Document Assistant</p>
+            <h1>护士文书助手</h1>
+          </div>
+          <div class="user-chip">
+            <span id="userLabel"></span>
+            <strong id="deptLabel"></strong>
+          </div>
+        </header>
+
+        <section class="workspace">
+          <aside class="chat-pane">
+            <div class="quick-prompts" aria-label="快捷示例">
+              <button data-prompt="帮我写一份本月PACU护理质量总结：共复苏患者128例，术后恶心呕吐6例，低体温3例，无跌倒坠床事件。重点写问题分析和下月整改计划。">质量总结</button>
+              <button data-prompt="帮我生成护理计划：患者术后返回PACU，需要重点观察呼吸、循环、疼痛、恶心呕吐和低体温风险。">护理计划</button>
+              <button data-prompt="帮我写交班记录：夜班重点关注2名术后镇痛患者，1名患者血压偏低已通知医生，需继续观察尿量和管路。">交班记录</button>
+              <button data-prompt="帮我写质控整改报告：本周抽查护理记录20份，发现3份疼痛评分记录不完整，2份健康宣教签名缺失。">整改报告</button>
+            </div>
+            <div id="messages" class="messages"></div>
+            <form id="chatForm" class="composer">
+              <textarea id="messageInput" placeholder="输入文书需求、数据、重点事件或整改要求..." rows="4"></textarea>
+              <button type="submit">生成草稿</button>
+            </form>
+          </aside>
+
+          <section class="preview-pane">
+            <div class="preview-toolbar">
+              <div>
+                <p class="eyebrow">Document Preview</p>
+                <h2 id="previewTitle">等待生成草稿</h2>
+              </div>
+              <div class="export-actions">
+                <button id="docxBtn" type="button" disabled>下载 Word</button>
+                <button id="pdfBtn" type="button" disabled>下载 PDF</button>
+              </div>
+            </div>
+            <article id="preview" class="document-preview empty">
+              <p>在左侧输入需求后，这里会显示护理文书草稿。</p>
+            </article>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+
