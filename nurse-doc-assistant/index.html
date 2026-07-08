@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>护士文书助手 | AI 护理计划与总结生成</title>
+    <meta
+      name="description"
+      content="护士文书助手是一个面向医院护理场景的 AI 文书生成工具，支持聊天式收集信息、护理计划/总结草稿生成、Word/PDF 导出。"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <img class="hero-media" src="./assets/hero-nursing-workstation.png" alt="医院护理文书工作台" />
+        <div class="hero-shade"></div>
+        <nav class="nav" aria-label="主导航">
+          <a class="brand" href="./">护士文书助手</a>
+          <div class="nav-actions">
+            <a href="https://github.com/qiwangai/qiwangai.github.io/tree/main/nurse_doc_assistant">GitHub</a>
+            <a href="../nurse_doc_assistant/">项目源码</a>
+          </div>
+        </nav>
+
+        <div class="hero-content">
+          <div class="hero-copy">
+            <p class="eyebrow">AI Nursing Documentation</p>
+            <h1>护士文书助手</h1>
+            <p>
+              用聊天方式整理护理计划、护理总结、交班记录和质控整改报告，
+              生成可审核、可导出 Word/PDF 的护理文书草稿。
+            </p>
+          </div>
+
+          <section class="demo-panel" aria-label="文书生成演示">
+            <div class="demo-header">
+              <div>
+                <span>即时演示</span>
+                <strong id="demoType">护理总结</strong>
+              </div>
+              <select id="docType" aria-label="文书类型">
+                <option>护理总结</option>
+                <option>护理计划</option>
+                <option>交班记录</option>
+                <option>质控整改报告</option>
+              </select>
+            </div>
+
+            <label class="field">
+              科室
+              <select id="department">
+                <option>麻醉复苏室（PACU）</option>
+                <option>儿科</option>
+                <option>急诊科</option>
+                <option>ICU</option>
+                <option>手术室</option>
+              </select>
+            </label>
+
+            <label class="field">
+              输入护理要点
+              <textarea id="notes" rows="5">本月共复苏患者128例，术后恶心呕吐6例，低体温3例，无跌倒坠床事件。重点写问题分析和下月整改计划。</textarea>
+            </label>
+
+            <button id="generateBtn" type="button">生成预览</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="workbench" aria-label="文书预览">
+        <aside class="tool-list">
+          <h2>最小可用版本</h2>
+          <ul>
+            <li>登录与科室选择</li>
+            <li>聊天式收集信息</li>
+            <li>AI 生成护理文书草稿</li>
+            <li>Word 模板填充</li>
+            <li>PDF 导出</li>
+          </ul>
+          <a class="primary-link" href="https://github.com/qiwangai/qiwangai.github.io/tree/main/nurse_doc_assistant">查看项目代码</a>
+        </aside>
+
+        <article class="document" id="documentPreview">
+          <header>
+            <p>Document Preview</p>
+            <h2>麻醉复苏室（PACU）护理总结</h2>
+          </header>
+          <div class="meta">
+            <span>科室：麻醉复苏室（PACU）</span>
+            <span>类型：护理总结</span>
+            <span>状态：待审核</span>
+          </div>
+          <section>
+            <h3>一、工作概况</h3>
+            <p>本月 PACU 围绕患者安全、术后复苏质量和护理流程改进开展工作，共复苏患者128例，整体运行平稳。</p>
+          </section>
+          <section>
+            <h3>二、重点问题</h3>
+            <ul>
+              <li>术后恶心呕吐6例，需继续优化风险筛查和预防性宣教。</li>
+              <li>低体温3例，需强化保温流程和术后体温连续追踪。</li>
+              <li>无跌倒坠床事件，继续保持高风险患者交接和床旁防护。</li>
+            </ul>
+          </section>
+          <section>
+            <h3>三、下月计划</h3>
+            <p>完善重点风险登记表，组织专项培训，并由责任组长每周复盘整改闭环。</p>
+          </section>
+        </article>
+      </section>
+
+      <section class="deploy">
+        <div>
+          <p class="eyebrow">Deployment</p>
+          <h2>本地演示与真实 AI 接口可切换</h2>
+          <p>后端支持 Gemini API、OpenAI API 和本地演示规则。真实医院场景建议部署在受控服务器，并增加权限、审计、脱敏和审核流程。</p>
+        </div>
+        <pre><code>export GEMINI_API_KEY="你的 Gemini Key"
+python3 nurse_doc_assistant/app.py</code></pre>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
+
