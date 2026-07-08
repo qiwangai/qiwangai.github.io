@@ -2,12 +2,13 @@ services:
   - type: web
     name: nurse-doc-assistant
     runtime: python
+    plan: free
     rootDir: nurse_doc_assistant
     buildCommand: pip install -r requirements.txt
     startCommand: python app.py
+    healthCheckPath: /healthz
     envVars:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash
-
