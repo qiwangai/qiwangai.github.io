@@ -22,6 +22,12 @@ GEMINI_MODEL=gemini-3.5-flash
 https://nurse-doc-assistant.onrender.com
 ```
 
+本项目当前公网应用地址：
+
+```text
+https://nurse-doc-assistant.onrender.com
+```
+
 这个地址就是别人可以使用的完整应用地址，包含：
 
 - 登录/科室选择
@@ -38,4 +44,3 @@ python3 nurse_doc_assistant/app.py
 ## 生产环境提醒
 
 正式医院使用前应增加真实登录、权限、审计日志、数据加密、患者隐私脱敏和文书审核流程。
-

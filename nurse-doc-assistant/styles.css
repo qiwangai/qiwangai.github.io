@@ -84,7 +84,8 @@ textarea {
 }
 
 .nav-actions a,
-.primary-link {
+.primary-link,
+.secondary-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -259,6 +260,14 @@ button:hover {
   background: var(--blue);
 }
 
+.tool-list .secondary-link {
+  width: 100%;
+  margin-top: 10px;
+  border-color: #b8c6d6;
+  background: #fff;
+  color: var(--blue-dark);
+}
+
 .document {
   padding: 28px 34px 34px;
 }
@@ -376,4 +385,3 @@ pre {
     flex-direction: column;
   }
 }
-
